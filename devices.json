@@ -4,6 +4,6 @@
   "updated": "2026-12-15",
   "owner_whatsapp": "089510293489",
   "mode": "per-device",
-  "note": "Device disimpan di devices/XX/<device-id>.json",
-  "devices": [661763326755bf01]
+  "note": "Setiap device disimpan di devices/XX/<device-id>.json. Panel otomatis menulis file saat Simpan/Aktifkan.",
+  "devices": []
 }
