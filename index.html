@@ -46,16 +46,22 @@ code{color:var(--cyan);word-break:break-all}a{color:var(--cyan)}
   </div>
   <div class="row">
     <input id="newkey" placeholder="Key lisensi (kosong = dibuat otomatis)">
-    <button id="gen">Buat Key</button>
-    <button id="add">+ Simpan Device</button>
+    <button id="gen" class="ghost">Buat Key</button>
   </div>
-  <div class="small">Contoh key: <code>SUBWAY-NEZLAN-8F3K-2Q7M</code>. Kirim ID + key ke WhatsApp Owner: <b>089510293489</b>.</div>
+  <label>Kadaluarsa key (kosong = tanpa batas)</label>
+  <div class="row">
+    <input id="expires" type="datetime-local">
+    <button id="noexp" class="ghost">Tanpa Batas</button>
+    <button id="add">+ Simpan / Aktifkan</button>
+  </div>
+  <div class="small">Contoh key: <code>SUBWAY-NEZLAN-8F3K-2Q7M</code>. Set tanggal/bulan/tahun/jam untuk kadaluarsa. Kirim ID + key ke WhatsApp Owner: <b>089510293489</b>.</div>
 </div>
 
 <div class="card">
   <h3>Daftar Device</h3>
-  <table><thead><tr><th>Device ID</th><th>Pemilik</th><th>Key</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="list"></tbody></table>
-  <button id="clear" class="warn">Hapus Semua</button>
+  <table><thead><tr><th>Device ID</th><th>Pemilik</th><th>Key</th><th>Kadaluarsa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="list"></tbody></table>
+  <div class="row"><button id="reload" class="ghost">Muat Ulang</button><button id="copyjson" class="ghost">Salin JSON</button><button id="dljson" class="ghost">Unduh JSON</button><button id="clear" class="warn">Hapus Semua</button></div>
+  <div class="small">Jika SIMPAN gagal karena token/scope, gunakan <b>Salin JSON</b>, lalu edit <code>devices.json</code> lewat tombol pencil di GitHub (atau unduh lalu unggah). Game tetap membaca file ini.</div>
 </div>
 
 <div class="card">
@@ -100,24 +106,47 @@ async function getFile(){
   const txt=new TextDecoder().decode(Uint8Array.from(atob((j.content||'').replace(/\n/g,'')),c=>c.charCodeAt(0)));
   data=JSON.parse(txt);if(!Array.isArray(data.devices))data.devices=[];render();
 }
+function fmtExp(v){
+  if(!v) return 'Tanpa batas';
+  const d=new Date(v); if(isNaN(d.getTime())) return v;
+  return d.toLocaleString('id-ID',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+function isExpired(v){
+  if(!v) return false; const d=new Date(v); if(isNaN(d.getTime())) return false; return Date.now()>d.getTime();
+}
+function remain(v){
+  if(!v) return '';
+  const d=new Date(v); if(isNaN(d.getTime())) return '';
+  let ms=d.getTime()-Date.now(); if(ms<=0) return 'KADALUARSA';
+  const s=Math.floor(ms/1000); const day=Math.floor(s/86400); const h=Math.floor((s%86400)/3600); const m=Math.floor((s%3600)/60);
+  return day+'h '+h+'j '+m+'m lagi';
+}
+$('noexp').onclick=()=>{$('expires').value='';};
+$('reload').onclick=async()=>{try{await getFile();log('Daftar dimuat ulang ('+data.devices.length+').');}catch(e){log(e.message)}};
 function render(){
   const tb=$('list');tb.innerHTML='';
   data.devices.forEach((d,i)=>{
-    const active=d.active!==false;const key=d.key||'-';
+    const expired=isExpired(d.expires);
+    const active=(d.active!==false) && !expired;
+    const key=d.key||'-';
     const tr=document.createElement('tr');
     tr.innerHTML=`<td><code>${esc(d.id)}</code></td><td>${esc(d.owner||'-')}</td>`+
-      `<td><code>${esc(key)}</code></td><td><span class="pill ${active?'':'off'}">${active?'AKTIF':'MATI'}</span></td>`+
+      `<td><code>${esc(key)}</code></td>`+
+      `<td><div>${esc(fmtExp(d.expires))}</div><div class="small">${esc(remain(d.expires))}</div></td>`+
+      `<td><span class="pill ${active?'':'off'}">${expired?'KADALUARSA':(d.active!==false?'AKTIF':'MATI')}</span></td>`+
       `<td></td>`;
     const td=tr.lastElementChild;
     const copy=document.createElement('button');copy.className='ghost';copy.textContent='Salin Key';
     copy.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(key);log('Key disalin: '+key);};
     const wa=document.createElement('button');wa.className='good';wa.textContent='Kirim WA';
-    wa.onclick=()=>{const t=`Halo! Lisensi Nezlan Store Subway Surfers Anda aktif.\nDevice ID: ${d.id}\nKey Lisensi: ${key}\n\nMasukkan key di aplikasi setelah verifikasi device.`;window.open(`https://wa.me/${WA}?text=${encodeURIComponent(t)}`,'_blank');};
-    const tog=document.createElement('button');tog.className=active?'warn':'good';tog.textContent=active?'Nonaktifkan':'Aktifkan';
-    tog.onclick=async()=>{if(!token()){log('Masukkan GitHub PAT dulu.');return;}d.active=!active;try{await save((active?'Nonaktifkan ':'Aktifkan ')+d.id);await getFile();}catch(e){log(e.message)}};
+    wa.onclick=()=>{const exp=d.expires?('\nKadaluarsa: '+fmtExp(d.expires)):'\nKadaluarsa: Tanpa batas';const t=`Halo! Lisensi Nezlan Store Subway Surfers Anda aktif.\nDevice ID: ${d.id}\nKey Lisensi: ${key}${exp}\n\nMasukkan key di aplikasi setelah verifikasi device.`;window.open(`https://wa.me/${WA}?text=${encodeURIComponent(t)}`,'_blank');};
+    const tog=document.createElement('button');tog.className=(d.active!==false)?'warn':'good';tog.textContent=(d.active!==false)?'Nonaktifkan':'Aktifkan';
+    tog.onclick=async()=>{if(!token()){log('Masukkan GitHub PAT dulu.');return;}d.active=!(d.active!==false);try{await save(((d.active)?'Aktifkan ':'Nonaktifkan ')+d.id);await getFile();}catch(e){log(e.message)}};
+    const delKey=document.createElement('button');delKey.className='ghost';delKey.textContent='Hapus Key';
+    delKey.onclick=async()=>{if(!token()){log('Masukkan GitHub PAT dulu.');return;}if(!confirm('Hapus key untuk '+d.id+'?'))return;d.key='';d.active=false;try{await save('Hapus key '+d.id);await getFile();}catch(e){log(e.message)}};
     const del=document.createElement('button');del.className='warn';del.textContent='Hapus';
     del.onclick=async()=>{if(!confirm('Hapus '+d.id+'?'))return;if(!token()){log('Masukkan GitHub PAT dulu.');return;}data.devices.splice(i,1);try{await save('Hapus '+d.id);await getFile();}catch(e){log(e.message)}};
-    td.append(copy,wa,tog,del);tb.appendChild(tr);
+    td.append(copy,wa,tog,delKey,del);tb.appendChild(tr);
   });
 }
 async function save(note){
@@ -132,25 +161,38 @@ async function save(note){
   const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{method:'PUT',headers:authHeaders(),body:JSON.stringify(body)});
   if(!r.ok){
     const t=await r.text();
-    throw new Error('Gagal simpan: '+r.status+' '+t);
+    if(r.status===401||r.status===403)
+      throw new Error('Gagal simpan: PAT tidak valid / scope kurang. Pakai Classic PAT dengan scope repo (atau public_repo untuk repo publik) pada akun AlanGamingOfficial. '+t.slice(0,300));
+    throw new Error('Gagal simpan: '+r.status+' '+t.slice(0,300));
   }
   const j=await r.json();sha=(j.content&&j.content.sha)?j.content.sha:sha;log(note+' ✓');render();
 }
 $('load').onclick=async()=>{try{await getFile();log('Daftar dimuat ('+data.devices.length+').');}catch(e){log(e.message)}};
 $('add').onclick=async()=>{
   const id=$('newid').value.trim().toLowerCase(),owner=$('owner').value.trim(),key=$('newkey').value.trim().toUpperCase();
+  const expRaw=$('expires').value; // datetime-local
   if(!/^[0-9a-f]{16}$/.test(id)){log('Device ID harus 16 digit hex.');return;}
   const found=data.devices.find(d=>d.id===id);
   const finalKey=key||genKey();
-  if(found){found.active=true;found.owner=owner||found.owner;found.key=finalKey;}
-  else data.devices.push({id,owner:owner||'Device',active:true,key:finalKey,note:' Aktif via panel'});
+  const expires = expRaw ? new Date(expRaw).toISOString() : '';
+  if(found){
+    found.active=true;
+    found.owner=owner||found.owner||'Device';
+    found.key=finalKey;
+    found.expires=expires;
+    found.note='Aktif via panel';
+  } else {
+    data.devices.push({id,owner:owner||'Device',active:true,key:finalKey,expires:expires,note:'Aktif via panel'});
+  }
   try{
     if(!token()){log('Masukkan GitHub PAT dulu, lalu Simpan Token.');return;}
     await save('Simpan device '+id);
-    $('newid').value='';$('owner').value='';$('newkey').value='';
+    $('newid').value='';$('owner').value='';$('newkey').value='';$('expires').value='';
     await getFile();
   }catch(e){log(e.message)}
 };
+$('copyjson').onclick=()=>{const txt=JSON.stringify(data,null,2);navigator.clipboard&&navigator.clipboard.writeText(txt);log('JSON disalin. Tempel ke devices.json di GitHub jika API gagal.');};
+$('dljson').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='devices.json';a.click();URL.revokeObjectURL(u);log('devices.json diunduh.');};
 $('clear').onclick=async()=>{if(!confirm('Hapus semua device?'))return;if(!token()){log('Masukkan GitHub PAT dulu.');return;}data.devices=[];try{await save('Hapus semua device');await getFile();}catch(e){log(e.message)}};
 getFile().catch(e=>log(e.message));
 </script>
