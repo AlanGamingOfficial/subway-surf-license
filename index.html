@@ -33,7 +33,7 @@ code{color:var(--cyan);word-break:break-all}a{color:var(--cyan)}
 <div class="card">
   <label>GitHub Personal Access Token (scope: repo / public_repo)</label>
   <input id="tok" type="password" placeholder="ghp_... atau github_pat_...">
-  <div class="small" style="margin-top:6px">Token hanya disimpan di browser Anda (localStorage), tidak dikirim ke server lain.</div>
+  <div class="small" style="margin-top:6px">Token hanya disimpan di browser Anda (localStorage), tidak dikirim ke server lain. Wajib isi token agar tombol Simpan/Aktifkan/Hapus bisa bekerja.</div>
   <div class="row"><button id="load">Muat Daftar</button><button id="saveToken" class="ghost">Simpan Token</button></div>
   <div class="msg" id="msg"></div>
 </div>
@@ -86,11 +86,18 @@ $('gen').onclick=()=>{$('newkey').value=genKey();};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function b64(s){return btoa(unescape(encodeURIComponent(s)));}
 
+const authHeaders=()=>{
+  const t=token(); const h={'Accept':'application/vnd.github+json'};
+  if(t) h['Authorization']='Bearer '+t;
+  return h;
+};
 async function getFile(){
-  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}`,{headers:{'Authorization':'Bearer '+token()}});
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}&cb=${Date.now()}`,{
+    headers:authHeaders(), cache:'no-store'
+  });
   if(!r.ok)throw new Error('Gagal muat: '+r.status+' '+await r.text());
   const j=await r.json();sha=j.sha;
-  const txt=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+  const txt=new TextDecoder().decode(Uint8Array.from(atob((j.content||'').replace(/\n/g,'')),c=>c.charCodeAt(0)));
   data=JSON.parse(txt);if(!Array.isArray(data.devices))data.devices=[];render();
 }
 function render(){
@@ -107,19 +114,27 @@ function render(){
     const wa=document.createElement('button');wa.className='good';wa.textContent='Kirim WA';
     wa.onclick=()=>{const t=`Halo! Lisensi Nezlan Store Subway Surfers Anda aktif.\nDevice ID: ${d.id}\nKey Lisensi: ${key}\n\nMasukkan key di aplikasi setelah verifikasi device.`;window.open(`https://wa.me/${WA}?text=${encodeURIComponent(t)}`,'_blank');};
     const tog=document.createElement('button');tog.className=active?'warn':'good';tog.textContent=active?'Nonaktifkan':'Aktifkan';
-    tog.onclick=async()=>{d.active=!active;await save((active?'Nonaktifkan ':'Aktifkan ')+d.id);};
+    tog.onclick=async()=>{if(!token()){log('Masukkan GitHub PAT dulu.');return;}d.active=!active;try{await save((active?'Nonaktifkan ':'Aktifkan ')+d.id);await getFile();}catch(e){log(e.message)}};
     const del=document.createElement('button');del.className='warn';del.textContent='Hapus';
-    del.onclick=async()=>{if(!confirm('Hapus '+d.id+'?'))return;data.devices.splice(i,1);await save('Hapus '+d.id);};
+    del.onclick=async()=>{if(!confirm('Hapus '+d.id+'?'))return;if(!token()){log('Masukkan GitHub PAT dulu.');return;}data.devices.splice(i,1);try{await save('Hapus '+d.id);await getFile();}catch(e){log(e.message)}};
     td.append(copy,wa,tog,del);tb.appendChild(tr);
   });
 }
 async function save(note){
   data.updated=new Date().toISOString().slice(0,10);
+  // ambil sha terbaru dulu agar tidak konflik
+  try{
+    const r0=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}&cb=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
+    if(r0.ok){ const j0=await r0.json(); if(j0.sha) sha=j0.sha; }
+  }catch(_){ }
   const body={message:note,content:b64(JSON.stringify(data,null,2)),branch:BRANCH};
   if(sha)body.sha=sha;
-  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{method:'PUT',headers:{'Authorization':'Bearer '+token(),'Accept':'application/vnd.github+json'},body:JSON.stringify(body)});
-  if(!r.ok)throw new Error('Gagal simpan: '+r.status+' '+await r.text());
-  const j=await r.json();sha=j.content.sha;log(note+' ✓');render();
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{method:'PUT',headers:authHeaders(),body:JSON.stringify(body)});
+  if(!r.ok){
+    const t=await r.text();
+    throw new Error('Gagal simpan: '+r.status+' '+t);
+  }
+  const j=await r.json();sha=(j.content&&j.content.sha)?j.content.sha:sha;log(note+' ✓');render();
 }
 $('load').onclick=async()=>{try{await getFile();log('Daftar dimuat ('+data.devices.length+').');}catch(e){log(e.message)}};
 $('add').onclick=async()=>{
@@ -129,9 +144,14 @@ $('add').onclick=async()=>{
   const finalKey=key||genKey();
   if(found){found.active=true;found.owner=owner||found.owner;found.key=finalKey;}
   else data.devices.push({id,owner:owner||'Device',active:true,key:finalKey,note:' Aktif via panel'});
-  try{await save('Simpan device '+id);$('newid').value='';$('owner').value='';$('newkey').value='';}catch(e){log(e.message)}
+  try{
+    if(!token()){log('Masukkan GitHub PAT dulu, lalu Simpan Token.');return;}
+    await save('Simpan device '+id);
+    $('newid').value='';$('owner').value='';$('newkey').value='';
+    await getFile();
+  }catch(e){log(e.message)}
 };
-$('clear').onclick=async()=>{if(!confirm('Hapus semua device?'))return;data.devices=[];try{await save('Hapus semua device');}catch(e){log(e.message)}};
+$('clear').onclick=async()=>{if(!confirm('Hapus semua device?'))return;if(!token()){log('Masukkan GitHub PAT dulu.');return;}data.devices=[];try{await save('Hapus semua device');await getFile();}catch(e){log(e.message)}};
 getFile().catch(e=>log(e.message));
 </script>
 </body></html>
