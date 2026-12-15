@@ -33,7 +33,7 @@ code{color:var(--cyan);word-break:break-all}a{color:var(--cyan)}
 <div class="card">
   <label>GitHub Personal Access Token (scope: repo / public_repo)</label>
   <input id="tok" type="password" placeholder="ghp_... atau github_pat_...">
-  <div class="small" style="margin-top:6px">Token hanya disimpan di browser Anda (localStorage), tidak dikirim ke server lain. Wajib isi token agar tombol Simpan/Aktifkan/Hapus bisa bekerja.</div>
+  <div class="small" style="margin-top:6px">Mode otomatis: jika panel dibuka lewat server lokal (<code>127.0.0.1</code>), tombol Simpan/Aktifkan/Hapus bekerja tanpa PAT. Jika dibuka lewat GitHub Pages, isi PAT (scope <code>repo</code>/<code>public_repo</code>) lalu Simpan Token.</div>
   <div class="row"><button id="load">Muat Daftar</button><button id="saveToken" class="ghost">Simpan Token</button></div>
   <div class="msg" id="msg"></div>
 </div>
@@ -81,6 +81,7 @@ const log=s=>{$('msg').textContent=s;};
 const token=()=>$('tok').value.trim();
 $('tok').value=localStorage.getItem('subway_ns_pat')||'';
 $('saveToken').onclick=()=>{localStorage.setItem('subway_ns_pat',token());log('Token disimpan di browser.');};
+const hasLocalServer=()=>location.hostname==='127.0.0.1'||location.hostname==='localhost';
 
 function genKey(){
   const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let a='',b='';
@@ -98,6 +99,16 @@ const authHeaders=()=>{
   return h;
 };
 async function getFile(){
+  if(hasLocalServer()){
+    const r=await fetch(`/api/devices?cb=${Date.now()}`,{cache:'no-store'});
+    if(!r.ok)throw new Error('Gagal muat lokal: '+r.status+' '+await r.text());
+    const j=await r.json();
+    sha=j.sha||null; data=j.data||data;
+    if(!Array.isArray(data.devices))data.devices=[];
+    log('Mode server lokal aktif (tanpa PAT).');
+    render();
+    return;
+  }
   const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}&cb=${Date.now()}`,{
     headers:authHeaders(), cache:'no-store'
   });
@@ -141,16 +152,23 @@ function render(){
     const wa=document.createElement('button');wa.className='good';wa.textContent='Kirim WA';
     wa.onclick=()=>{const exp=d.expires?('\nKadaluarsa: '+fmtExp(d.expires)):'\nKadaluarsa: Tanpa batas';const t=`Halo! Lisensi Nezlan Store Subway Surfers Anda aktif.\nDevice ID: ${d.id}\nKey Lisensi: ${key}${exp}\n\nMasukkan key di aplikasi setelah verifikasi device.`;window.open(`https://wa.me/${WA}?text=${encodeURIComponent(t)}`,'_blank');};
     const tog=document.createElement('button');tog.className=(d.active!==false)?'warn':'good';tog.textContent=(d.active!==false)?'Nonaktifkan':'Aktifkan';
-    tog.onclick=async()=>{if(!token()){log('Masukkan GitHub PAT dulu.');return;}d.active=!(d.active!==false);try{await save(((d.active)?'Aktifkan ':'Nonaktifkan ')+d.id);await getFile();}catch(e){log(e.message)}};
+    tog.onclick=async()=>{if(!hasLocalServer() && !token()){log('Masukkan GitHub PAT dulu.');return;}d.active=!(d.active!==false);try{await save(((d.active)?'Aktifkan ':'Nonaktifkan ')+d.id);await getFile();}catch(e){log(e.message)}};
     const delKey=document.createElement('button');delKey.className='ghost';delKey.textContent='Hapus Key';
-    delKey.onclick=async()=>{if(!token()){log('Masukkan GitHub PAT dulu.');return;}if(!confirm('Hapus key untuk '+d.id+'?'))return;d.key='';d.active=false;try{await save('Hapus key '+d.id);await getFile();}catch(e){log(e.message)}};
+    delKey.onclick=async()=>{if(!hasLocalServer() && !token()){log('Masukkan GitHub PAT dulu.');return;}if(!confirm('Hapus key untuk '+d.id+'?'))return;d.key='';d.active=false;try{await save('Hapus key '+d.id);await getFile();}catch(e){log(e.message)}};
     const del=document.createElement('button');del.className='warn';del.textContent='Hapus';
-    del.onclick=async()=>{if(!confirm('Hapus '+d.id+'?'))return;if(!token()){log('Masukkan GitHub PAT dulu.');return;}data.devices.splice(i,1);try{await save('Hapus '+d.id);await getFile();}catch(e){log(e.message)}};
+    del.onclick=async()=>{if(!confirm('Hapus '+d.id+'?'))return;if(!hasLocalServer() && !token()){log('Masukkan GitHub PAT dulu.');return;}data.devices.splice(i,1);try{await save('Hapus '+d.id);await getFile();}catch(e){log(e.message)}};
     td.append(copy,wa,tog,delKey,del);tb.appendChild(tr);
   });
 }
 async function save(note){
   data.updated=new Date().toISOString().slice(0,10);
+  if(hasLocalServer()){
+    const r=await fetch('/api/devices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:note,data:data})});
+    const t=await r.text();
+    let j={}; try{j=JSON.parse(t);}catch(_){ }
+    if(!r.ok) throw new Error((j&&j.error)?j.error:('Gagal simpan lokal: '+r.status+' '+t.slice(0,300)));
+    sha=j.sha||sha; log(note+' ✓ (server lokal)'); render(); return;
+  }
   // ambil sha terbaru dulu agar tidak konflik
   try{
     const r0=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}&cb=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
@@ -185,7 +203,7 @@ $('add').onclick=async()=>{
     data.devices.push({id,owner:owner||'Device',active:true,key:finalKey,expires:expires,note:'Aktif via panel'});
   }
   try{
-    if(!token()){log('Masukkan GitHub PAT dulu, lalu Simpan Token.');return;}
+    if(!hasLocalServer() && !token()){log('Masukkan GitHub PAT dulu, lalu Simpan Token.');return;}
     await save('Simpan device '+id);
     $('newid').value='';$('owner').value='';$('newkey').value='';$('expires').value='';
     await getFile();
@@ -193,7 +211,7 @@ $('add').onclick=async()=>{
 };
 $('copyjson').onclick=()=>{const txt=JSON.stringify(data,null,2);navigator.clipboard&&navigator.clipboard.writeText(txt);log('JSON disalin. Tempel ke devices.json di GitHub jika API gagal.');};
 $('dljson').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='devices.json';a.click();URL.revokeObjectURL(u);log('devices.json diunduh.');};
-$('clear').onclick=async()=>{if(!confirm('Hapus semua device?'))return;if(!token()){log('Masukkan GitHub PAT dulu.');return;}data.devices=[];try{await save('Hapus semua device');await getFile();}catch(e){log(e.message)}};
+$('clear').onclick=async()=>{if(!confirm('Hapus semua device?'))return;if(!hasLocalServer() && !token()){log('Masukkan GitHub PAT dulu.');return;}data.devices=[];try{await save('Hapus semua device');await getFile();}catch(e){log(e.message)}};
 getFile().catch(e=>log(e.message));
 </script>
 </body></html>
