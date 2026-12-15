@@ -11,6 +11,13 @@
       "key": "SUBWAY-NEZLAN-8F3K-2Q7M",
       "note": "Diterbitkan Owner via panel",
       "expires": "2027-12-31T23:59:00Z"
+    },
+      "id": "661763326755bf01",
+      "owner": "Perangkat Utama",
+      "active": true,
+      "key": "SUBWAY-NEZLAN-RTHA-4NXU",
+      "note": "Diterbitkan Owner via panel",
+      "expires": "2026-12-15T22:40:00Z"
     }
   ]
 }
