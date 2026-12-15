@@ -1,7 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "app": "Subway Surfers - Nezlan Store",
   "updated": "2026-12-15",
   "owner_whatsapp": "089510293489",
+  "mode": "per-device",
+  "note": "Device disimpan di devices/XX/<device-id>.json",
   "devices": []
 }
