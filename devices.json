@@ -9,7 +9,8 @@
       "owner": "Perangkat Utama",
       "active": true,
       "key": "SUBWAY-NEZLAN-8F3K-2Q7M",
-      "note": "Diterbitkan Owner via panel"
+      "note": "Diterbitkan Owner via panel",
+      "expires": "2027-12-31T23:59:00Z"
     }
   ]
 }
