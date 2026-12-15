@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subway Surfers — Panel Lisensi Nezlan Store</title>
+<style>
+:root{--bg:#0b0912;--panel:#171327;--accent:#7c4dff;--cyan:#00e5ff;--text:#f3f2f8;--sub:#8f8aa8;--bad:#ff6b8a;--good:#7cffb2;--wa:#25d366}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#251a4d 0,transparent 45%),linear-gradient(160deg,#0b0912,#171327);color:var(--text);font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:20px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:23px;margin:0 0 4px}.sub{color:var(--sub);line-height:1.5}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;background:#7c4dff33;color:#c9b8ff;font-size:11px;margin-bottom:10px}
+.card{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 30px #0005}
+label{display:block;color:var(--sub);margin:8px 0 4px;font-size:12px}
+input{width:100%;background:#0007;border:1px solid #ffffff24;border-radius:10px;color:var(--text);padding:10px;font:14px ui-monospace,monospace}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),#5c2bea);margin-top:10px}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:#ffffff14}button.good{background:linear-gradient(135deg,#25d366,#128c7e)}button.warn{background:linear-gradient(135deg,#ff5b7f,#b2204d)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:180px}
+.pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;background:#7cffb222;color:var(--good)}
+.pill.off{background:#ff6b8a22;color:var(--bad)}
+.msg{margin-top:10px;color:var(--cyan);white-space:pre-wrap;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #ffffff14;vertical-align:middle}
+code{color:var(--cyan);word-break:break-all}a{color:var(--cyan)}
+.small{font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body><div class="wrap">
+<div class="badge">PANEL OWNER • KHUSUS SUBWAY SURFERS</div>
+<h1>Nezlan Store — Panel Lisensi</h1>
+<div class="sub">Kelola <b>Device ID</b> dan <b>Key Lisensi</b> untuk mod Subway Surfers. Perubahan langsung tersimpan ke <code>devices.json</code> di repo ini.</div>
+
+<div class="card">
+  <label>GitHub Personal Access Token (scope: repo / public_repo)</label>
+  <input id="tok" type="password" placeholder="ghp_... atau github_pat_...">
+  <div class="small" style="margin-top:6px">Token hanya disimpan di browser Anda (localStorage), tidak dikirim ke server lain.</div>
+  <div class="row"><button id="load">Muat Daftar</button><button id="saveToken" class="ghost">Simpan Token</button></div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="card">
+  <label>Tambah / Perbarui Device ID</label>
+  <div class="row">
+    <input id="newid" placeholder="Device ID (16 hex)">
+    <input id="owner" placeholder="Nama pemilik / catatan">
+  </div>
+  <div class="row">
+    <input id="newkey" placeholder="Key lisensi (kosong = dibuat otomatis)">
+    <button id="gen">Buat Key</button>
+    <button id="add">+ Simpan Device</button>
+  </div>
+  <div class="small">Contoh key: <code>SUBWAY-NEZLAN-8F3K-2Q7M</code>. Kirim ID + key ke WhatsApp Owner: <b>089510293489</b>.</div>
+</div>
+
+<div class="card">
+  <h3>Daftar Device</h3>
+  <table><thead><tr><th>Device ID</th><th>Pemilik</th><th>Key</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="list"></tbody></table>
+  <button id="clear" class="warn">Hapus Semua</button>
+</div>
+
+<div class="card">
+  <div class="small">
+    Game mengecek lisensi dari <code>api.github.com/repos/AlanGamingOfficial/subway-surf-license/contents/devices.json</code> sebelum masuk.
+    Jika ID tidak aktif, game diblokir. Jika aktif, user wajib memasukkan key. Setelah aktivasi, tekan <b>CEK ULANG</b> di game.
+    <br>Telegram: <a href="https://t.me/Hack_Gamers">@Hack_Gamers</a>
+  </div>
+</div>
+</div>
+
+<script>
+const OWNER='AlanGamingOfficial',REPO='subway-surf-license',PATH='devices.json',BRANCH='main',WA='6289510293489';
+const $=id=>document.getElementById(id);
+let sha=null,data={version:1,app:'Subway Surfers - Nezlan Store',updated:'',owner_whatsapp:'089510293489',devices:[]};
+const log=s=>{$('msg').textContent=s;};
+const token=()=>$('tok').value.trim();
+$('tok').value=localStorage.getItem('subway_ns_pat')||'';
+$('saveToken').onclick=()=>{localStorage.setItem('subway_ns_pat',token());log('Token disimpan di browser.');};
+
+function genKey(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let a='',b='';
+  const cr=new Uint32Array(8);crypto.getRandomValues(cr);
+  for(let i=0;i<4;i++){a+=c[cr[i]%c.length];b+=c[cr[i+4]%c.length];}
+  return 'SUBWAY-NEZLAN-'+a+'-'+b;
+}
+$('gen').onclick=()=>{$('newkey').value=genKey();};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function b64(s){return btoa(unescape(encodeURIComponent(s)));}
+
+async function getFile(){
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}`,{headers:{'Authorization':'Bearer '+token()}});
+  if(!r.ok)throw new Error('Gagal muat: '+r.status+' '+await r.text());
+  const j=await r.json();sha=j.sha;
+  const txt=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+  data=JSON.parse(txt);if(!Array.isArray(data.devices))data.devices=[];render();
+}
+function render(){
+  const tb=$('list');tb.innerHTML='';
+  data.devices.forEach((d,i)=>{
+    const active=d.active!==false;const key=d.key||'-';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><code>${esc(d.id)}</code></td><td>${esc(d.owner||'-')}</td>`+
+      `<td><code>${esc(key)}</code></td><td><span class="pill ${active?'':'off'}">${active?'AKTIF':'MATI'}</span></td>`+
+      `<td></td>`;
+    const td=tr.lastElementChild;
+    const copy=document.createElement('button');copy.className='ghost';copy.textContent='Salin Key';
+    copy.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(key);log('Key disalin: '+key);};
+    const wa=document.createElement('button');wa.className='good';wa.textContent='Kirim WA';
+    wa.onclick=()=>{const t=`Halo! Lisensi Nezlan Store Subway Surfers Anda aktif.\nDevice ID: ${d.id}\nKey Lisensi: ${key}\n\nMasukkan key di aplikasi setelah verifikasi device.`;window.open(`https://wa.me/${WA}?text=${encodeURIComponent(t)}`,'_blank');};
+    const tog=document.createElement('button');tog.className=active?'warn':'good';tog.textContent=active?'Nonaktifkan':'Aktifkan';
+    tog.onclick=async()=>{d.active=!active;await save((active?'Nonaktifkan ':'Aktifkan ')+d.id);};
+    const del=document.createElement('button');del.className='warn';del.textContent='Hapus';
+    del.onclick=async()=>{if(!confirm('Hapus '+d.id+'?'))return;data.devices.splice(i,1);await save('Hapus '+d.id);};
+    td.append(copy,wa,tog,del);tb.appendChild(tr);
+  });
+}
+async function save(note){
+  data.updated=new Date().toISOString().slice(0,10);
+  const body={message:note,content:b64(JSON.stringify(data,null,2)),branch:BRANCH};
+  if(sha)body.sha=sha;
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`,{method:'PUT',headers:{'Authorization':'Bearer '+token(),'Accept':'application/vnd.github+json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('Gagal simpan: '+r.status+' '+await r.text());
+  const j=await r.json();sha=j.content.sha;log(note+' ✓');render();
+}
+$('load').onclick=async()=>{try{await getFile();log('Daftar dimuat ('+data.devices.length+').');}catch(e){log(e.message)}};
+$('add').onclick=async()=>{
+  const id=$('newid').value.trim().toLowerCase(),owner=$('owner').value.trim(),key=$('newkey').value.trim().toUpperCase();
+  if(!/^[0-9a-f]{16}$/.test(id)){log('Device ID harus 16 digit hex.');return;}
+  const found=data.devices.find(d=>d.id===id);
+  const finalKey=key||genKey();
+  if(found){found.active=true;found.owner=owner||found.owner;found.key=finalKey;}
+  else data.devices.push({id,owner:owner||'Device',active:true,key:finalKey,note:' Aktif via panel'});
+  try{await save('Simpan device '+id);$('newid').value='';$('owner').value='';$('newkey').value='';}catch(e){log(e.message)}
+};
+$('clear').onclick=async()=>{if(!confirm('Hapus semua device?'))return;data.devices=[];try{await save('Hapus semua device');}catch(e){log(e.message)}};
+getFile().catch(e=>log(e.message));
+</script>
+</body></html>
