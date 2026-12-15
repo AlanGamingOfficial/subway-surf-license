@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Subway Surfers — Panel Lisensi Nezlan Store</title>
 <style>
-:root{--bg:#0b0912;--panel:#171327;--accent:#7c4dff;--cyan:#00e5ff;--text:#f3f2f8;--sub:#8f8aa8;--bad:#ff6b8a;--good:#7cffb2;--wa:#25d366}
+:root{--bg:#0b0912;--panel:#171327;--accent:#7c4dff;--cyan:#00e5ff;--text:#f3f2f8;--sub:#8f8aa8;--bad:#ff6b8a;--good:#7cffb2}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#251a4d 0,transparent 45%),linear-gradient(160deg,#0b0912,#171327);color:var(--text);font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:20px}
 .wrap{max-width:900px;margin:0 auto}
 h1{font-size:23px;margin:0 0 4px}.sub{color:var(--sub);line-height:1.5}
@@ -13,189 +13,202 @@ h1{font-size:23px;margin:0 0 4px}.sub{color:var(--sub);line-height:1.5}
 .card{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 30px #0005}
 label{display:block;color:var(--sub);margin:8px 0 4px;font-size:12px}
 input{width:100%;background:#0007;border:1px solid #ffffff24;border-radius:10px;color:var(--text);padding:10px;font:14px ui-monospace,monospace}
-button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),#5c2bea);margin-top:10px}
-button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:not-allowed}
-button.ghost{background:#ffffff14}button.good{background:linear-gradient(135deg,#25d366,#128c7e)}button.warn{background:linear-gradient(135deg,#ff5b7f,#b2204d)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:180px}
-.pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;background:#7cffb222;color:var(--good)}
-.pill.off{background:#ff6b8a22;color:var(--bad)}
-.msg{margin-top:10px;color:var(--cyan);white-space:pre-wrap;font-size:12px}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #ffffff14;vertical-align:middle}
-code{color:var(--cyan);word-break:break-all}a{color:var(--cyan)}
-.small{font-size:11px;color:var(--sub)}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:linear-gradient(135deg,var(--accent),#5a35d6);color:#fff}
+button.ghost{background:#ffffff12;color:var(--text);border:1px solid #ffffff22}
+button.warn{background:#ff6b8a22;color:#ff9ab0;border:1px solid #ff6b8a44}
+button.good{background:#25d36622;color:#8dffbf;border:1px solid #25d36655}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1}.row button{flex:0 0 auto}
+.small{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5}
+code{background:#0005;padding:2px 6px;border-radius:6px;color:#cde}
+.pill{padding:3px 8px;border-radius:99px;font-size:10px;font-weight:800;background:#7cffb222;color:#7cffb2;display:inline-block}
+.pill.off{background:#ff6b8a22;color:#ff9ab0}
+#msg{min-height:20px;margin-top:10px;color:#ffd27a;font-size:12px;white-space:pre-wrap}
+.kv{margin:6px 0}.kv b{color:#d8d2ef}
 </style>
 </head>
-<body><div class="wrap">
-<div class="badge">PANEL OWNER • KHUSUS SUBWAY SURFERS</div>
-<h1>Nezlan Store — Panel Lisensi</h1>
-<div class="sub">Kelola <b>Device ID</b> dan <b>Key Lisensi</b> untuk mod Subway Surfers. Perubahan langsung tersimpan ke <code>devices.json</code> di repo ini.</div>
+<body>
+<div class="wrap">
+  <div class="badge">NEZLAN STORE • SUBWAY SURFERS • SKALA BESAR</div>
+  <h1>Panel Lisensi (Per-Device)</h1>
+  <div class="sub">Setiap device disimpan sebagai file sendiri: <code>devices/XX/&lt;device-id&gt;.json</code>. Saat kamu <b>Simpan/Aktifkan</b>, panel otomatis menulis file device itu ke GitHub. Ini aman untuk jumlah device besar.</div>
 
-<div class="card">
-  <label>GitHub Personal Access Token (scope: repo / public_repo)</label>
-  <input id="tok" type="password" placeholder="ghp_... atau github_pat_...">
-  <div class="small" style="margin-top:6px">Token disimpan di browser ini saja (localStorage). Setelah token disimpan, tombol Simpan/Aktifkan/Hapus akan langsung bekerja otomatis. Pakai Classic PAT scope <code>repo</code> (atau <code>public_repo</code>).</div>
-  <div class="row"><button id="load">Muat Daftar</button><button id="saveToken" class="ghost">Simpan Token</button></div>
-  <div class="msg" id="msg"></div>
-</div>
+  <div class="card">
+    <h3>1) Token GitHub</h3>
+    <label>GitHub Personal Access Token (scope: repo / public_repo)</label>
+    <input id="tok" type="password" placeholder="github_pat_... / ghp_...">
+    <div class="row"><button id="saveToken">Simpan Token</button><button id="load" class="ghost">Muat Device</button></div>
+    <div class="small">Token disimpan di browser ini saja (localStorage). Setelah disimpan, tombol simpan/aktifkan/hapus langsung bekerja.</div>
+  </div>
 
-<div class="card">
-  <label>Tambah / Perbarui Device ID</label>
-  <div class="row">
-    <input id="newid" placeholder="Device ID (16 hex)">
-    <input id="owner" placeholder="Nama pemilik / catatan">
+  <div class="card">
+    <h3>2) Kelola Device</h3>
+    <label>Device ID (16 digit hex dari game)</label>
+    <input id="devid" placeholder="contoh: 486b4705487db9b6" maxlength="16">
+    <label>Nama pemilik (opsional)</label>
+    <input id="owner" placeholder="Nama user">
+    <label>Key lisensi (kosong = otomatis)</label>
+    <div class="row">
+      <input id="key" placeholder="SUBWAY-NEZLAN-XXXX-XXXX">
+      <button id="gen" class="ghost">Buat Key</button>
+    </div>
+    <label>Kadaluarsa (kosong = tanpa batas)</label>
+    <div class="row">
+      <input id="expires" type="datetime-local">
+      <button id="noexp" class="ghost">Tanpa Batas</button>
+    </div>
+    <div class="row">
+      <button id="save">Simpan / Aktifkan</button>
+      <button id="toggle" class="good">Aktifkan/Nonaktifkan</button>
+      <button id="delkey" class="ghost">Hapus Key</button>
+      <button id="deldev" class="warn">Hapus Device</button>
+    </div>
+    <div class="small">Saat disimpan, panel otomatis membuat/memperbarui file: <code id="pathPreview">devices/XX/&lt;id&gt;.json</code></div>
   </div>
-  <div class="row">
-    <input id="newkey" placeholder="Key lisensi (kosong = dibuat otomatis)">
-    <button id="gen" class="ghost">Buat Key</button>
-  </div>
-  <label>Kadaluarsa key (kosong = tanpa batas)</label>
-  <div class="row">
-    <input id="expires" type="datetime-local">
-    <button id="noexp" class="ghost">Tanpa Batas</button>
-    <button id="add">+ Simpan / Aktifkan</button>
-  </div>
-  <div class="small">Contoh key: <code>SUBWAY-NEZLAN-8F3K-2Q7M</code>. Set tanggal/bulan/tahun/jam untuk kadaluarsa. Kirim ID + key ke WhatsApp Owner: <b>089510293489</b>.</div>
-</div>
 
-<div class="card">
-  <h3>Device Aktif (per-ID, skala besar)</h3>
-  <div class="small">Panel ini menyimpan tiap device sebagai file terpisah: <code>devices/XX/&lt;device-id&gt;.json</code>. Jadi bisa menampung banyak device (tanpa memuat semua daftar).</div>
-  <div class="row" style="margin-top:8px">
-    <input id="lookup" placeholder="Cek Device ID (16 hex)">
-    <button id="loadOne" class="ghost">Muat Device ID</button>
+  <div class="card">
+    <h3>3) Status Device</h3>
+    <div id="detail" class="small">Belum ada device dimuat.</div>
   </div>
-  <div id="one" class="small" style="margin-top:10px;color:#cfc9e8">Belum ada device dimuat.</div>
-  <div class="row" style="margin-top:10px">
-    <button id="copyjson" class="ghost">Salin JSON Device</button>
-    <button id="dljson" class="ghost">Unduh JSON Device</button>
-    <button id="delOne" class="warn">Hapus Device</button>
-  </div>
-</div>
 
-<div class="card">
-  <div class="small">
-    Game mengecek lisensi dari <code>api.github.com/repos/AlanGamingOfficial/subway-surf-license/contents/devices.json</code> sebelum masuk.
-    Jika ID tidak aktif, game diblokir. Jika aktif, user wajib memasukkan key. Setelah aktivasi, tekan <b>CEK ULANG</b> di game.
-    <br>Telegram: <a href="https://t.me/Hack_Gamers">@Hack_Gamers</a>
-  </div>
-</div>
+  <div id="msg"></div>
 </div>
 
 <script>
 const OWNER='AlanGamingOfficial',REPO='subway-surf-license',BRANCH='main',WA='6289510293489';
 const $=id=>document.getElementById(id);
-let sha=null,currentDevice=null;
+let sha=null,current=null;
 const log=s=>{$('msg').textContent=s;};
 const token=()=>$('tok').value.trim();
 $('tok').value=localStorage.getItem('subway_ns_pat')||'';
-$('saveToken').onclick=async()=>{localStorage.setItem('subway_ns_pat',token());log('Token tersimpan di browser. Siap pakai.');};
-const hasLocalServer=()=>false;
+
+function normId(v){return (v||'').trim().toLowerCase();}
+function validId(id){return /^[0-9a-f]{16}$/.test(id);}
+function devPath(id){id=normId(id); return `devices/${id.slice(0,2)}/${id}.json`;}
+function b64(s){return btoa(unescape(encodeURIComponent(s)));}
+function unb64(s){return decodeURIComponent(escape(atob((s||'').replace(/\n/g,''))));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtExp(v){ if(!v) return 'Tanpa batas'; const d=new Date(v); if(isNaN(d.getTime())) return v; return d.toLocaleString('id-ID',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function isExpired(v){ if(!v) return false; const d=new Date(v); if(isNaN(d.getTime())) return false; return Date.now()>d.getTime(); }
+function remain(v){ if(!v) return 'Tanpa batas'; const d=new Date(v); if(isNaN(d.getTime())) return ''; let ms=d.getTime()-Date.now(); if(ms<=0) return 'KADALUARSA'; const s=Math.floor(ms/1000); const day=Math.floor(s/86400); const h=Math.floor((s%86400)/3600); const m=Math.floor((s%3600)/60); return day+'h '+h+'j '+m+'m lagi'; }
+function authHeaders(){ const t=token(); const h={'Accept':'application/vnd.github+json','Content-Type':'application/json'}; if(t) h['Authorization']='Bearer '+t; return h; }
 function genKey(){
   const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let a='',b='';
   const cr=new Uint32Array(8);crypto.getRandomValues(cr);
   for(let i=0;i<4;i++){a+=c[cr[i]%c.length];b+=c[cr[i+4]%c.length];}
   return 'SUBWAY-NEZLAN-'+a+'-'+b;
 }
-$('gen').onclick=()=>{$('newkey').value=genKey();};
+function updatePreview(){ const id=normId($('devid').value); $('pathPreview').textContent = validId(id)? devPath(id) : 'devices/XX/<id>.json'; }
+$('devid').addEventListener('input', updatePreview);
+$('gen').onclick=()=>{$('key').value=genKey();};
 $('noexp').onclick=()=>{$('expires').value='';};
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function b64(s){return btoa(unescape(encodeURIComponent(s)));}
-function unb64(s){return decodeURIComponent(escape(atob((s||'').replace(/\n/g,''))));}
-function normId(v){return (v||'').trim().toLowerCase();}
-function validId(id){return /^[0-9a-f]{16}$/.test(id);}
-function devPath(id){id=normId(id); return `devices/${id.slice(0,2)}/${id}.json`;}
-function fmtExp(v){ if(!v) return 'Tanpa batas'; const d=new Date(v); if(isNaN(d.getTime())) return v; return d.toLocaleString('id-ID',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
-function isExpired(v){ if(!v) return false; const d=new Date(v); if(isNaN(d.getTime())) return false; return Date.now()>d.getTime(); }
-function remain(v){ if(!v) return 'Tanpa batas'; const d=new Date(v); if(isNaN(d.getTime())) return ''; let ms=d.getTime()-Date.now(); if(ms<=0) return 'KADALUARSA'; const s=Math.floor(ms/1000); const day=Math.floor(s/86400); const h=Math.floor((s%86400)/3600); const m=Math.floor((s%3600)/60); return day+'h '+h+'j '+m+'m lagi'; }
-const authHeaders=()=>{ const t=token(); const h={'Accept':'application/vnd.github+json'}; if(t) h['Authorization']='Bearer '+t; return h; };
+
 function showDevice(d){
-  currentDevice=d;
-  if(!d){ $('one').innerHTML='Belum ada device dimuat.'; return; }
+  current=d;
+  if(!d){ $('detail').innerHTML='Device belum ada / belum dimuat.'; return; }
   const expired=isExpired(d.expires);
   const active=(d.active!==false) && !expired;
   const status = expired ? 'KADALUARSA' : ((d.active!==false)?'AKTIF':'MATI');
-  $('one').innerHTML = `
-    <div><b>Status:</b> <span class="pill ${active?'':'off'}">${esc(status)}</span></div>
-    <div><b>Device ID:</b> <code>${esc(d.id||'-')}</code></div>
-    <div><b>Pemilik:</b> ${esc(d.owner||'-')}</div>
-    <div><b>Key:</b> <code>${esc(d.key||'-')}</code></div>
-    <div><b>Kadaluarsa:</b> ${esc(fmtExp(d.expires))} <span class="small">(${esc(remain(d.expires))})</span></div>
-    <div><b>File:</b> <code>${esc(devPath(d.id||''))}</code></div>`;
+  $('detail').innerHTML = `
+    <div class="kv"><b>Status:</b> <span class="pill ${active?'':'off'}">${esc(status)}</span></div>
+    <div class="kv"><b>Device ID:</b> <code>${esc(d.id||'-')}</code></div>
+    <div class="kv"><b>Pemilik:</b> ${esc(d.owner||'-')}</div>
+    <div class="kv"><b>Key:</b> <code>${esc(d.key||'-')}</code></div>
+    <div class="kv"><b>Kadaluarsa:</b> ${esc(fmtExp(d.expires))} <span class="small">(${esc(remain(d.expires))})</span></div>
+    <div class="kv"><b>File GitHub:</b> <code>${esc(devPath(d.id||''))}</code></div>`;
 }
-async function getFileById(id){
-  id=normId(id);
-  if(!validId(id)) throw new Error('Device ID harus 16 digit hex.');
+
+async function loadDevice(){
+  const id=normId($('devid').value);
+  if(!validId(id)){ log('Device ID harus 16 digit hex.'); return null; }
+  updatePreview();
   const path=devPath(id);
-  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}&cb=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
-  if(r.status===404){ sha=null; showDevice(null); log('Device belum ada: '+id+' (siap dibuat).'); return null; }
-  if(!r.ok) throw new Error('Gagal muat: '+r.status+' '+await r.text());
-  const j=await r.json(); sha=j.sha;
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}&cb=${Date.now()}`,{headers:{'Accept':'application/vnd.github+json','Authorization': token()?('Bearer '+token()):undefined},cache:'no-store'});
+  if(r.status===404){ sha=null; current=null; showDevice(null); log('Device belum ada. Isi data lalu klik Simpan/Aktifkan (file akan dibuat otomatis).'); return null; }
+  const txt=await r.text();
+  if(!r.ok) throw new Error('Gagal muat: '+r.status+' '+txt.slice(0,300));
+  const j=JSON.parse(txt); sha=j.sha;
   const d=JSON.parse(unb64(j.content||''));
   showDevice(d);
-  // isi form
-  $('newid').value=d.id||id; $('owner').value=d.owner||''; $('newkey').value=d.key||'';
-  if(d.expires){ try{ const dt=new Date(d.expires); if(!isNaN(dt.getTime())){ const pad=n=>String(n).padStart(2,'0'); const local=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16); $('expires').value=local; } }catch(_){ $('expires').value=''; } }
-  else $('expires').value='';
-  log('Device dimuat: '+id);
+  $('owner').value=d.owner||'';
+  $('key').value=d.key||'';
+  if(d.expires){ try{ const dt=new Date(d.expires); if(!isNaN(dt.getTime())) $('expires').value=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,16); }catch(_){$('expires').value='';} } else $('expires').value='';
+  log('Device dimuat dari GitHub: '+id);
   return d;
 }
+
 async function saveDevice(d, note){
-  if(!token()){log('Isi token dulu, lalu klik Simpan Token.');return;}
+  if(!token()){ log('Isi token dulu lalu Simpan Token.'); return; }
   const id=normId(d.id);
-  if(!validId(id)) throw new Error('Device ID harus 16 digit hex.');
+  if(!validId(id)) throw new Error('Device ID tidak valid.');
   const path=devPath(id);
   // refresh sha
   try{
     const r0=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}&cb=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
     if(r0.ok){ const j0=await r0.json(); sha=j0.sha; }
     else if(r0.status===404){ sha=null; }
-  }catch(_){ }
-  const body={message:note,content:b64(JSON.stringify(d,null,2)),branch:BRANCH};
+  }catch(_){}
+  const body={message:note, content:b64(JSON.stringify(d,null,2)+'\n'), branch:BRANCH};
   if(sha) body.sha=sha;
-  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,{method:'PUT',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,{method:'PUT',headers:authHeaders(),body:JSON.stringify(body)});
+  const t=await r.text();
   if(!r.ok){
-    const t=await r.text();
-    if(r.status===401||r.status===403) throw new Error('Gagal simpan: token belum diisi / tidak valid / scope kurang. Isi Classic PAT scope repo (atau public_repo) milik AlanGamingOfficial, lalu Simpan Token.');
+    if(r.status===401||r.status===403) throw new Error('Gagal simpan: token tidak valid/scope kurang. Gunakan Classic PAT scope repo/public_repo milik AlanGamingOfficial.');
     throw new Error('Gagal simpan: '+r.status+' '+t.slice(0,300));
   }
-  const j=await r.json(); sha=(j.content&&j.content.sha)?j.content.sha:sha;
+  const j=JSON.parse(t); sha=(j.content&&j.content.sha)?j.content.sha:sha;
   showDevice(d);
-  log(note+' ✓');
+  log(note+' ✓ (file device otomatis ditulis di GitHub)');
 }
-async function deleteDevice(id){
-  id=normId(id);
-  if(!validId(id)) throw new Error('Device ID harus 16 digit hex.');
-  if(!token()){log('Isi token dulu, lalu klik Simpan Token.');return;}
+
+async function deleteDevice(){
+  const id=normId($('devid').value);
+  if(!validId(id)){ log('Device ID tidak valid.'); return; }
+  if(!token()){ log('Isi token dulu.'); return; }
   const path=devPath(id);
-  // get sha
   const r0=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}&cb=${Date.now()}`,{headers:authHeaders(),cache:'no-store'});
   if(r0.status===404){ log('Device sudah tidak ada.'); showDevice(null); return; }
-  if(!r0.ok) throw new Error('Gagal ambil file: '+r0.status+' '+await r0.text());
   const j0=await r0.json();
-  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,{method:'DELETE',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({message:'Hapus device '+id,sha:j0.sha,branch:BRANCH})});
-  if(!r.ok){ const t=await r.text(); throw new Error('Gagal hapus: '+r.status+' '+t.slice(0,300)); }
-  sha=null; currentDevice=null; showDevice(null); log('Device dihapus: '+id+' ✓');
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,{method:'DELETE',headers:authHeaders(),body:JSON.stringify({message:'Hapus device '+id,sha:j0.sha,branch:BRANCH})});
+  if(!r.ok) throw new Error('Gagal hapus: '+r.status+' '+(await r.text()).slice(0,300));
+  sha=null; current=null; showDevice(null); log('Device dihapus ✓ ('+path+')');
 }
 
-$('load').onclick=async()=>{try{ const id=normId($('newid').value||$('lookup').value); if(!id){log('Isi Device ID dulu.');return;} await getFileById(id);}catch(e){log(e.message)}};
-$('loadOne').onclick=async()=>{try{ const id=normId($('lookup').value||$('newid').value); if(!id){log('Isi Device ID dulu.');return;} $('newid').value=id; await getFileById(id);}catch(e){log(e.message)}};
-$('add').onclick=async()=>{
-  try{
-    const id=normId($('newid').value), owner=$('owner').value.trim(), key=$('newkey').value.trim().toUpperCase();
-    const expRaw=$('expires').value;
-    if(!validId(id)){log('Device ID harus 16 digit hex.');return;}
-    const finalKey=key||genKey();
-    const expires = expRaw ? new Date(expRaw).toISOString() : '';
-    const d={id, owner:owner||'Device', active:true, key:finalKey, expires:expires, note:'Aktif via panel', app:'Subway Surfers - Nezlan Store'};
-    await saveDevice(d,'Simpan device '+id);
-    $('newid').value=id; $('owner').value=d.owner; $('newkey').value=d.key;
-  }catch(e){log(e.message)}
-};
-$('delOne').onclick=async()=>{try{ const id=normId($('lookup').value||$('newid').value|| (currentDevice&&currentDevice.id)); if(!id){log('Isi/muat Device ID dulu.');return;} if(!confirm('Hapus device '+id+'?'))return; await deleteDevice(id);}catch(e){log(e.message)}};
-$('copyjson').onclick=()=>{ if(!currentDevice){log('Muat/simpan device dulu.');return;} const txt=JSON.stringify(currentDevice,null,2); navigator.clipboard&&navigator.clipboard.writeText(txt); log('JSON device disalin.'); };
-$('dljson').onclick=()=>{ if(!currentDevice){log('Muat/simpan device dulu.');return;} const blob=new Blob([JSON.stringify(currentDevice,null,2)],{type:'application/json'}); const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=(currentDevice.id||'device')+'.json'; a.click(); URL.revokeObjectURL(u); };
+$('saveToken').onclick=async()=>{ localStorage.setItem('subway_ns_pat',token()); log('Token disimpan.'); try{ if(validId(normId($('devid').value))) await loadDevice(); }catch(e){} };
+$('load').onclick=async()=>{ try{ await loadDevice(); }catch(e){ log(e.message); } };
 
-// initial hint
-log('Siap. Isi token lalu Simpan Token, masukkan Device ID, lalu Muat/Simpan.');
+$('save').onclick=async()=>{ try{
+  const id=normId($('devid').value);
+  if(!validId(id)){ log('Device ID harus 16 digit hex.'); return; }
+  if(!token()){ log('Isi token dulu lalu Simpan Token.'); return; }
+  const owner=$('owner').value.trim()||'Device';
+  const key=($('key').value.trim().toUpperCase() || genKey());
+  const expRaw=$('expires').value;
+  const expires = expRaw ? new Date(expRaw).toISOString() : '';
+  const d={id, owner, active:true, key, expires, note:'Aktif via panel', app:'Subway Surfers - Nezlan Store', updated:new Date().toISOString()};
+  $('key').value=key;
+  await saveDevice(d,'Simpan/aktifkan device '+id);
+  await loadDevice();
+}catch(e){ log(e.message); } };
+
+$('toggle').onclick=async()=>{ try{
+  const id=normId($('devid').value); if(!validId(id)){log('Device ID tidak valid.');return;}
+  let d=current && normId(current.id)===id ? {...current} : await loadDevice();
+  if(!d){ log('Device belum ada. Simpan dulu.'); return; }
+  d.active = !(d.active!==false); d.updated=new Date().toISOString(); d.note=(d.active?'Aktif':'Nonaktif')+' via panel';
+  await saveDevice(d,(d.active?'Aktifkan ':'Nonaktifkan ')+id);
+}catch(e){ log(e.message); } };
+
+$('delkey').onclick=async()=>{ try{
+  const id=normId($('devid').value); if(!validId(id)){log('Device ID tidak valid.');return;}
+  let d=current && normId(current.id)===id ? {...current} : {id,owner:$('owner').value.trim()||'Device',active:false,expires:$('expires').value?new Date($('expires').value).toISOString():'',app:'Subway Surfers - Nezlan Store'};
+  d.id=id; d.key=''; d.active=false; d.updated=new Date().toISOString(); d.note='Key dihapus via panel';
+  await saveDevice(d,'Hapus key '+id);
+}catch(e){ log(e.message); } };
+
+$('deldev').onclick=async()=>{ try{ if(!confirm('Hapus device ini?')) return; await deleteDevice(); }catch(e){ log(e.message); } };
+
+updatePreview();
+log('Siap. Isi token -> Simpan Token. Isi Device ID -> Muat / Simpan.');
 </script>
-</body></html>
+</body>
+</html>
